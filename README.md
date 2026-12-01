@@ -1,61 +1,69 @@
-# Carnet SD — une autre base pour le portfolio
+# Portfolio BUT Science des données — V2
 
-Version personnelle de conception de base de données pour le portfolio de Mohamed Mrani Alaoui, préparée le 24 novembre 2026 avec l’aide de ChatGPT.
+Application complète de Mohamed Mrani Alaoui, reprise de la V1 et raccordée à une base de conception distincte. La présentation, la navigation, les filtres et les pages sont conservés.
 
-Le point de départ est un **carnet d’apprentissage** : un dossier rassemble des séances de travail, des livrables et des explications. Une séance peut mobiliser plusieurs compétences ; son temps est réparti entre elles. Un livrable peut illustrer plusieurs objectifs avec une argumentation différente pour chacun.
+Dépôt de destination : [ADLIB-Mrani/Mes-projets-V2](https://github.com/ADLIB-Mrani/Mes-projets-V2). Publication Render en préparation ; le lien sera ajouté après vérification du déploiement.
 
-## Ce qui distingue cette version
+## La même application, avec la base du carnet
 
-| Besoin | Choix du carnet |
+| Élément | V2 |
 | --- | --- |
-| Répartir une activité entre compétences | Poids relatifs, ramenés à la durée totale de la séance |
-| Justifier les chiffres | Provenance et distinction entre durée sourcée, estimée ou inconnue |
-| Présenter une réalisation | Dossier, outils utilisés et livrables réutilisables |
-| Expliquer un apprentissage | Argumentation liée à un livrable et à un objectif |
-| Faire relire | Avis datés ; dernier avis visible retenu, sans validation automatique d’AC |
-| Préparer la publication | Brouillons par défaut et lecture publique filtrée dans PostgreSQL |
+| Interface | React, TypeScript, CSS de la V1 |
+| Pages | Accueil, projets, détail, compétences, alternance, parcours et documents |
+| Recherche | Filtres combinés, conservés dans l’URL |
+| Serveur Render | Next.js sur Node.js, comme la V1 déployée |
+| Base Supabase | Schéma `atelier_sd`, 13 tables du carnet d’apprentissage |
+| Contrat de lecture | `public.portfolio_v2_snapshot` |
+| Projet affiché | Le portfolio réel, ses six technologies et trois livrables versionnés |
 
-Les fichiers du professeur ont servi à comprendre le sujet. Leurs scripts, cours, horaires et exemples de preuves ne sont pas reproduits dans ce dépôt. Le [comparatif de conception](docs/CHOIX_ET_DIFFERENCES.md) explique les écarts de structure et les notions communes.
+La structure de la base s’inspire du besoin des propositions pédagogiques : suivre des compétences, des heures et des preuves. Son organisation repose sur des dossiers, des séances réparties entre axes, des livrables argumentés et des avis datés. Les scripts du professeur et leurs horaires ne sont pas importés. Voir le [comparatif de conception](docs/base/CHOIX_ET_DIFFERENCES.md).
 
-## État de la version
+La V1 provient de [Mes-projets](https://github.com/ADLIB-Mrani/Mes-projets), commit `8609dc9c7b27a441d8e4e128d0ee645bff1c6887`. Le carnet provient de [Test-Portfolio24-11](https://github.com/ADLIB-Mrani/Test-Portfolio24-11), commit `9b7ced1101a565ccc3ba427dc44baa4f1ea69851`. La V2 adapte ce modèle au contrat des pages.
 
-- **13 tables**, quatre vues métier et un point de lecture JSON.
-- Installation effectuée dans le schéma **`atelier_sd`** du projet Supabase existant **`portfolio-but-sd`**.
-- **20 contrats SQL réussis** sur PostgreSQL 17 ; fixtures annulées après les contrôles.
-- Références de départ : quatre axes, six semestres, huit objectifs rédigés pour ce projet et quatre outils.
-- Un dossier de conception en brouillon ; aucune durée de formation, preuve d’acquisition ou relecture fictive enregistrée.
+## Lancer l’application
 
-Le site déjà déployé continue de lire son schéma `portfolio`. Cette version est indépendante : elle n’est pas encore raccordée aux pages du site. Son point d’entrée est `public.atelier_sd_snapshot`, distinct de `public.portfolio_snapshot`.
-
-Les objectifs fournis ici sont des **objectifs personnels de travail**, pas des apprentissages critiques officiels. Les codes C1 à C4 reprennent les axes du cadrage fourni ; les intitulés sont des synthèses. Un temps saisi, un livrable ou un avis ne certifie pas une acquisition institutionnelle.
-
-## Lire et essayer
-
-1. Lire les [choix et différences](docs/CHOIX_ET_DIFFERENCES.md).
-2. Consulter les [diagrammes et règles métier](docs/MODELE.md), puis le [dictionnaire des données](docs/DICTIONNAIRE.md).
-3. Suivre l’[installation et la lecture Supabase](docs/INSTALLATION.md) pour une base neuve.
-4. Essayer [une séance fictive annulée après démonstration](examples/une_seance.sql).
-5. Exécuter les [requêtes métier](database/05_requetes.sql) et les [tests](tests/contrats.sql).
-
-| Fichier | Rôle |
-| --- | --- |
-| `database/01_structure.sql` | Tables, clés, contraintes, index et activation de RLS |
-| `database/02_vues.sql` | Répartition du temps, couverture et bilans |
-| `database/03_supabase.sql` | Droits de lecture, politiques et point d’entrée JSON |
-| `database/04_demarrage.sql` | Références et dossier de conception, sans heures inventées |
-| `database/05_requetes.sql` | Huit exemples de lecture et de contrôle |
-| `tests/contrats.sql` | Intégrité, calculs et confidentialité |
-| `.github/workflows/postgres.yml` | Reproduction des contrôles sur une base PostgreSQL isolée |
-
-Installation initiale : PostgreSQL **15 ou plus récent**. Les rôles `anon` et `authenticated` existent déjà sur Supabase. Pour un PostgreSQL de test vierge, utiliser les rôles décrits dans le guide. Aucun package Node.js n’est nécessaire pour la base.
-
-Avec le client `psql` configuré par les variables PostgreSQL habituelles :
+Prérequis : Node.js 24 et npm. La version utilisée sur Render est fixée dans `.node-version`.
 
 ```bash
-make installer
+npm ci --include=dev
+npm run build:render
+npm run start:render
+```
+
+Fournir au serveur `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`, selon `.env.example`. Ne pas versionner leurs valeurs réelles. Le serveur lit la vue V2 avec la clé publiable ; les droits et politiques PostgreSQL filtrent les données diffusables. Sans connexion, les pages peuvent montrer le contenu de référence, mais `/api/health` signale un service dégradé.
+
+Le serveur écoute sur `0.0.0.0` et utilise `PORT`. Les commandes `npm run dev`, `npm run build` et `npm start` conservent aussi le parcours Vinext/Cloudflare de la V1 ; Render utilise les commandes `:render`.
+
+## Installer la base
+
+Le carnet est installé dans le projet Supabase existant `portfolio-but-sd`. Les fichiers 06 de raccordement et 07 du projet réel ont été appliqués pour la V2.
+
+Pour une base neuve : exécuter **01, 02, 03, 04, 06 puis 07**, ou `make installer` avec un client `psql` configuré. Le fichier 05 contient des exemples de lecture. Les rôles `anon` et `authenticated` existent sur Supabase ; `tests/database/roles_ci.sql` sert uniquement à une base de test vierge.
+
+Les installations initiales échouent si leurs objets existent déjà. Elles ne suppriment aucun schéma. Les scripts de démarrage utilisent des clés métier et n’écrasent pas les contenus déjà édités. La V1 conserve son schéma `portfolio` et sa vue `public.portfolio_snapshot`.
+
+## Données et limites
+
+Les projets publiés proviennent des dossiers diffusables. Les technologies viennent de leurs associations d’outils ; les compétences sont reliées aux livrables argumentés ou aux répartitions des séances.
+
+Les compteurs de formation lisent uniquement les séances de formation **sourcées**. Les estimations restent séparées et les durées inconnues restent `null`. Aucun horaire étudiant n’a été inventé pour remplir les pages. Les huit objectifs du carnet sont personnels : leur présence et les avis ne sont pas des validations institutionnelles d’AC.
+
+L’alternance, les projets supplémentaires et les horaires doivent être renseignés avec les données diffusables de l’étudiant. L’édition se fait dans Supabase Studio ou par SQL ; cette livraison ne comporte pas d’interface d’administration.
+
+## Vérifier et comprendre
+
+```bash
+npm test
+npm run build:render
 make verifier
 ```
 
-Ne pas relancer l’installation initiale sur le schéma déjà installé : elle échoue si ce nom existe. Elle ne supprime aucun objet. Le fichier de démarrage est rejouable et ne remplace pas les données déjà modifiées.
+Les workflows vérifient l’application et une installation PostgreSQL vierge. Les tests de données utilisent des écritures annulées, sans laisser de séances fictives.
 
-Les [résultats de vérification](docs/VERIFICATIONS.md) donnent le périmètre testé et les limites restantes. Les choix ont été préparés avec une assistance IA ; l’étudiant doit pouvoir expliquer le modèle, ses calculs et les adaptations nécessaires à son propre travail.
+- [Architecture et raccordement](docs/ARCHITECTURE.md)
+- [Modèle du carnet et diagrammes](docs/base/MODELE.md)
+- [Dictionnaire des tables](docs/base/DICTIONNAIRE.md)
+- [Déploiement Render](docs/DEPLOIEMENT_RENDER.md)
+- [Journal de cette version](AVANCEMENT.md)
+
+Les documents de la V1 sont conservés dans `docs/historique-v1/`. La conception et le code ont été préparés avec l’aide de ChatGPT et doivent être compris et relus par l’étudiant.

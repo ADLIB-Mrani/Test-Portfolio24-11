@@ -1,3 +1,7 @@
+# Guide du carnet et de son API de détail
+
+La V2 utilise le même carnet avec un contrat supplémentaire pour ses pages. Pour installer la version complète, suivre `docs/DEPLOIEMENT_RENDER.md` et appliquer aussi les fichiers 06 et 07.
+
 # Installation et utilisation
 
 ## Installation déjà réalisée
@@ -8,7 +12,7 @@ Dans Supabase Studio, sélectionner le projet puis le schéma `atelier_sd` dans 
 
 ## Reproduire dans une base neuve
 
-Prérequis : PostgreSQL 15+, un client `psql`, et un rôle propriétaire de la base. Sur Supabase, `anon` et `authenticated` sont déjà fournis. Sur une base locale isolée uniquement, créer ces rôles avec `tests/roles_ci.sql` avant l’installation.
+Prérequis : PostgreSQL 15+, un client `psql`, et un rôle propriétaire de la base. Sur Supabase, `anon` et `authenticated` sont déjà fournis. Sur une base locale isolée uniquement, créer ces rôles avec `tests/database/roles_ci.sql` avant l’installation.
 
 Configurer la connexion avec les variables habituelles `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` et `PGPASSWORD`, en gardant les valeurs réelles hors du dépôt. Puis lancer :
 
@@ -36,7 +40,7 @@ Une clé moderne `sb_publishable_…` se transmet dans `apikey`, pas comme un JW
 Le fichier `.env.example` indique les deux noms de variables attendus par le petit lecteur Node.js facultatif :
 
 ```bash
-node examples/lire_api.mjs
+node examples/carnet/lire_api.mjs
 ```
 
 Ce lecteur utilise les variables déjà fournies par le système ; il ne charge pas automatiquement un fichier `.env`. La sortie contient les données publiées, jamais la clé. Le Node.js nécessaire à cet exemple doit prendre en charge `fetch` (version 18+).
@@ -53,6 +57,6 @@ L’exemple SQL livre une séance fictive de 90 minutes, ventilée 30/60. Il ter
 
 ## Raccordement au site
 
-Le portfolio déployé utilise un autre contrat JSON. Pour le raccorder au carnet, il faudra adapter le lecteur serveur et les écrans aux dossiers, séances et indicateurs de cette version. Changer seulement le nom de la vue dans le code actuel ne suffit pas. Aucun basculement automatique n’est effectué par les scripts de ce dépôt.
+La V2 est raccordée au carnet par `public.portfolio_v2_snapshot`, défini dans le fichier 06. Ce contrat conserve les champs attendus par les pages de la V1. La V1 continue de lire son propre point d’entrée. Voir le guide principal de déploiement pour installer l’application complète.
 
 Références techniques : [vues et RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [sécuriser l’API](https://supabase.com/docs/guides/api/securing-your-api), [vues PostgreSQL](https://www.postgresql.org/docs/17/sql-createview.html).
